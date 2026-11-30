@@ -1,4 +1,4 @@
-# `proxdecay`-ES
+# `proxdecay` (ES)
 
 ## INTRODUCCIÓN
 
@@ -19,22 +19,63 @@ donde:
 
 ## Métodos y funciones dentro de `proxdecay`
 
-- `haversine`: a partir de dos puntos en sus coordenadas latitud / longitud y la unidad de distancia, hace el cálculo de la distancia mediante el método de Haversine. Entradas de la función: `lat1, lon1, lat2, lon2, unit`, con output como `float`.
+- `haversine`: a partir de dos puntos en sus coordenadas latitud / longitud y la unidad de distancia, hace el cálculo de la distancia mediante el método de Haversine. 
+Entradas de la función: 
+(
+    lat1: `float`,
+    lon1: `float`,
+    lat2: `float`,
+    lon2: `float`, 
+    unit: `str`
+)
+con output como `float`.
 
-- `proximity_score`: hace el cálculo a partir de un punto y de una lista de coordenadas. Entradas de la función: `origin, neighbours, decay_length, unit`, con output como `float`.
+- `proximity_score`: hace el cálculo a partir de un punto y de una lista de coordenadas. 
+Entradas de la función: 
+(
+    origin: `tuple[float, float])`, 
+    neighbours: `list[tuple[float, float]]`, 
+    decay_length: `float`,
+    unit: `str`
+)
+con output como `float`.
 
-- `batch_proximity_score`: parecido al anterior. Esta vez hace el cálculo para cada uno de los miembros de la lista. Entradas de la función: `places, decay_length, unit`, con output como `list[]`
+- `batch_proximity_score`: parecido al anterior. Esta vez hace el cálculo para cada uno de los miembros de la lista. 
+Entradas de la función: 
+(
+    places:`list[tuple[float, float]]`, 
+    decay_length: `float`,
+    unit: `str`
+)
+con output como `list[]`.
 
-- `neighbours_within_radius`: utiliza como borde un radio para filtrar los lugares que se encuentran dentro de éste. Entradas de la función: `origin, candidates, radius, unit, include_origin`, con output como `list[]`
+- `neighbours_within_radius`: utiliza como borde un radio para filtrar los lugares que se encuentran dentro de éste. 
+Entradas de la función: 
+(
+    origin: `tuple[float, float]`, 
+    candidates: `list[tuple[float, float]]`, 
+    radius: `float`, 
+    unit: `str`,
+    include_origin: `bool`
+) 
+con output como `list[]`.
 
 - `weighted_proximity_score`: utiliza la misma fórmula, pero con un ligero cambio: ahora, el "peso" de un local influye también en el resultado: 
 
 $$S_w = \sum_{i=1}^{n} w_i \cdot e^{-d_i / \lambda}$$
 
-En este caso, $w_i$ es dicho peso. Este peso puede ser una reseña, popularidad, ... El caso es que se toma en cuenta para añadir más fuerza y dar prioridad a dichos negocios. Inputs de la función: `origin, weighted_neighbours, decay_length, unit`, con output `float`
+En este caso, $w_i$ es dicho peso. Este peso puede ser una reseña, popularidad, ... El caso es que se toma en cuenta para añadir más fuerza y dar prioridad a dichos negocios. 
+Entradas de la función: 
+(
+    origin: `tuple[float, float]`, 
+    weighted_neighbours: `list[tuple[float, float, float]]`, 
+    decay_length: `float`, 
+    unit: `str` 
+)
+con output `float`.
 
 
-# `proxdecay`-EN
+# `proxdecay` (EN)
 
 ## INTRODUCTION
 
@@ -53,23 +94,62 @@ where:
 - **Reference point exclusion:** If the reference coordinates are present in the list of neighboring points, they are excluded from the calculation to prevent the reference point from being counted as its own neighbor.
 - **Units:** By default, both distance and $\lambda$ are expressed in kilometers (`km`). However, the library can be adapted to use meters (`m`) by converting both distances and $\lambda$ parameters accordingly.
 
-## Methods and Functions within `proxdecay`
+## Methods and functions within `proxdecay`
 
-- `haversine`: Calculates the distance between two points using their latitude/longitude coordinates and the specified distance unit, applying the Haversine formula. Function inputs: `lat1, lon1, lat2, lon2, unit`. Returns a `float`.
+- `haversine`: given two points defined by their latitude / longitude coordinates and the distance unit, calculates the distance using the Haversine method. 
+Function inputs: 
+(
+    lat1: `float`,
+    lon1: `float`,
+    lat2: `float`,
+    lon2: `float`, 
+    unit: `str`
+)
+with output as `float`.
 
-- `proximity_score`: Calculates the proximity score based on a reference point and a list of coordinates. Function inputs: `origin, neighbours, decay_length, unit`. Returns a `float`.
+- `proximity_score`: performs the calculation based on one point and a list of coordinates. 
+Function inputs: 
+(
+    origin: `tuple[float, float])`, 
+    neighbours: `list[tuple[float, float]]`, 
+    decay_length: `float`,
+    unit: `str`
+)
+with output as `float`.
 
-- `batch_proximity_score`: Similar to the previous function, but performs the calculation for every point in the list. Function inputs: `places, decay_length, unit`. Returns a `list[]`.
+- `batch_proximity_score`: similar to the previous one. This time, it performs the calculation for each member of the list. 
+Function inputs: 
+(
+    places:`list[tuple[float, float]]`, 
+    decay_length: `float`,
+    unit: `str`
+)
+with output as `list[]`.
 
-- `neighbours_within_radius`: Uses a specified radius as a boundary to filter and return locations within that distance. Function inputs: `origin, candidates, radius, unit, include_origin`. Returns a `list[]`.
+- `neighbours_within_radius`: uses a radius as a boundary to filter the locations that fall within it. 
+Function inputs: 
+(
+    origin: `tuple[float, float]`, 
+    candidates: `list[tuple[float, float]]`, 
+    radius: `float`, 
+    unit: `str`,
+    include_origin: `bool`
+) 
+with output as `list[]`.
 
-- `weighted_proximity_score`: Uses the same formula, with one slight modification: the weight assigned to each location also contributes to the final result.
+- `weighted_proximity_score`: uses the same formula, but with a slight change: now, the "weight" of a business also influences the result: 
 
 $$S_w = \sum_{i=1}^{n} w_i \cdot e^{-d_i / \lambda}$$
 
-In this case, $w_i$ represents the weight assigned to each location. This weight can represent factors such as reviews, popularity, or other relevant metrics. The idea is to incorporate these factors into the calculation, giving greater influence and priority to businesses with higher weights.
-
-Function inputs: `origin, weighted_neighbours, decay_length, unit`. Returns a `float`.
+In this case, $w_i$ is that weight. This weight can represent a review score, popularity, ... The idea is to take it into account to increase the influence and give priority to those businesses. 
+Function inputs: 
+(
+    origin: `tuple[float, float]`, 
+    weighted_neighbours: `list[tuple[float, float, float]]`, 
+    decay_length: `float`, 
+    unit: `str` 
+)
+with output `float`.
 
 
 
