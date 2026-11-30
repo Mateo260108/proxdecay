@@ -19,9 +19,19 @@ donde:
 
 ## Métodos y funciones dentro de `proxdecay`
 
-...
+- `haversine`: a partir de dos puntos en sus coordenadas latitud / longitud y la unidad de distancia, hace el cálculo de la distancia mediante el método de Haversine. Entradas de la función: `lat1, lon1, lat2, lon2, unit`, con output como `float`.
 
+- `proximity_score`: hace el cálculo a partir de un punto y de una lista de coordenadas. Entradas de la función: `origin, neighbours, decay_length, unit`, con output como `float`.
 
+- `batch_proximity_score`: parecido al anterior. Esta vez hace el cálculo para cada uno de los miembros de la lista. Entradas de la función: `places, decay_length, unit`, con output como `list[]`
+
+- `neighbours_within_radius`: utiliza como borde un radio para filtrar los lugares que se encuentran dentro de éste. Entradas de la función: `origin, candidates, radius, unit, include_origin`, con output como `list[]`
+
+- `weighted_proximity_score`: utiliza la misma fórmula, pero con un ligero cambio: ahora, el "peso" de un local influye también en el resultado: 
+
+$$S_w = \sum_{i=1}^{n} w_i \cdot e^{-d_i / \lambda}$$
+
+En este caso, $w_i$ es dicho peso. Este peso puede ser una reseña, popularidad, ... El caso es que se toma en cuenta para añadir más fuerza y dar prioridad a dichos negocios. Inputs de la función: `origin, weighted_neighbours, decay_length, unit`, con output `float`
 
 
 # `proxdecay`-EN
@@ -45,7 +55,21 @@ where:
 
 ## Methods and Functions within `proxdecay`
 
-...
+- `haversine`: Calculates the distance between two points using their latitude/longitude coordinates and the specified distance unit, applying the Haversine formula. Function inputs: `lat1, lon1, lat2, lon2, unit`. Returns a `float`.
+
+- `proximity_score`: Calculates the proximity score based on a reference point and a list of coordinates. Function inputs: `origin, neighbours, decay_length, unit`. Returns a `float`.
+
+- `batch_proximity_score`: Similar to the previous function, but performs the calculation for every point in the list. Function inputs: `places, decay_length, unit`. Returns a `list[]`.
+
+- `neighbours_within_radius`: Uses a specified radius as a boundary to filter and return locations within that distance. Function inputs: `origin, candidates, radius, unit, include_origin`. Returns a `list[]`.
+
+- `weighted_proximity_score`: Uses the same formula, with one slight modification: the weight assigned to each location also contributes to the final result.
+
+$$S_w = \sum_{i=1}^{n} w_i \cdot e^{-d_i / \lambda}$$
+
+In this case, $w_i$ represents the weight assigned to each location. This weight can represent factors such as reviews, popularity, or other relevant metrics. The idea is to incorporate these factors into the calculation, giving greater influence and priority to businesses with higher weights.
+
+Function inputs: `origin, weighted_neighbours, decay_length, unit`. Returns a `float`.
 
 
 
