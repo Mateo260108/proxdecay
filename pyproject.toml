@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "proxdecay"
-version = "0.1.0"
+version = "0.1.1"
 description = "Exponential distance-decay proximity score for geographic coordinates"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -16,3 +16,4 @@ dev = ["pytest>=7.0", "build", "twine"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
