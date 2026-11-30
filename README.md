@@ -1,4 +1,4 @@
-# proxdecay-ES
+# `proxdecay`-ES
 
 ## INTRODUCCIÓN
 
@@ -24,7 +24,7 @@ donde:
 
 
 
-# proxdecay-EN
+# `proxdecay`-EN
 
 ## INTRODUCTION
 
