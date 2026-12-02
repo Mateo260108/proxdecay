@@ -6,7 +6,7 @@ Esta librería de Python funciona como un medidor de concentración entre una se
 
 La fórmula empleada para el cálculo es la siguiente:
 
-$$S = \sum_{i=1}^{n} e^{-d_i / \lambda}$$
+$$S = \sum_{i=1}^{n} e^{-d_i^2 / 2 * \lambda^2}$$
 
 donde:
 - $d_i$ es la distancia calculada mediante Haversine entre el punto de referencia y uno de sus vecinos.
@@ -33,7 +33,17 @@ donde:
   ```
   **Salida:** `float`
 
-- `proximity_score`: calcula el índice de proximidad a partir de un punto de referencia y una lista de coordenadas.
+- `gaussian`: se trata de la fórmula de la que hemos hablado anteriormente.
+  **Entradas de la función:**
+  ```python
+  (
+      distance: float,
+      decay: float
+  )
+  ```
+  **Salida:** `float`
+
+- `score`: calcula el índice de proximidad a partir de un punto de referencia y una lista de coordenadas.
 
   **Entradas de la función:**
   ```python
@@ -46,7 +56,7 @@ donde:
   ```
   **Salida:** `float`
 
-- `batch_proximity_score`: similar a la función anterior, pero calcula el índice de proximidad para cada uno de los puntos de la lista.
+- `batch_score`: similar a la función anterior, pero calcula el índice de proximidad para cada uno de los puntos de la lista.
 
   **Entradas de la función:**
   ```python
@@ -58,7 +68,7 @@ donde:
   ```
   **Salida:** `list`
 
-- `neighbours_within_radius`: utiliza un radio determinado como límite para filtrar y devolver los lugares que se encuentran dentro de esa distancia.
+- `radius`: utiliza un radio determinado como límite para filtrar y devolver los lugares que se encuentran dentro de esa distancia.
 
   **Entradas de la función:**
   ```python
@@ -72,46 +82,87 @@ donde:
   ```
   **Salida:** `list`
 
-- `weighted_proximity_score`: utiliza la misma fórmula, pero con una ligera modificación: el peso asignado a cada establecimiento también influye en el resultado.
+- `weight`: a partir de un número que exprese el "valor" o importancia del sitio, se aplica la siguiente función:
 
-  $$S_w = \sum_{i=1}^{n} w_i \cdot e^{-d_i / \lambda}$$
+$$x_i = 1 + \ln(1 + n)$$
 
-  En este caso, $w_i$ representa el peso asignado a cada establecimiento. Este peso puede representar una valoración, popularidad u otra métrica relevante. De esta manera, se tiene en cuenta la importancia relativa de cada negocio, dando mayor prioridad a aquellos con pesos más elevados.
-
+donde se da n y calcula mediante logaritmos un valor. Este cálculo evita números demasiado grandes cuando se tiene un n muy grande.
   **Entradas de la función:**
   ```python
   (
-      origin: tuple[float, float],
-      weighted_neighbours: list[tuple[float, float, float]],
-      decay_length: float,
-      unit: str
+      number: int
   )
   ```
   **Salida:** `float`
+
+- `poi_score`: utiliza la función gaussiana. Es una ligera modificación de `score`.
+  **Entradas de la función:**
+  ```python
+  (
+    distance: float,
+    decay: float,
+    unit: str
+  )
+  ```
+  **Salida:** `float`
+
+
+- `geo_features`: la función más completa de todas. A partir de una serie de inputs, es capaz de generar una especie de ventana de contexto. Para ello, sobre cada lugar se analiza la distancia a sus vecinos, y se generan dos variables: $\lambda_{global}$, y $\lambda_{local}$. 
+
+La primera es sencilla, puesto que para cada lugar, define $\lambda_{local}$ como la distancia más pequeña a uno de los vecinos. 
+De aquí, se calcula `score` con este valor de lambda, para conseguir `s_local`.
+
+La segunda es algo más complicada, puesto que es la ventana general del área que se busca. Para cada lugar, se extrae la distancia máxima, y se crean tramos de una distancia a definir(250m es lo recomendable) hasta cubrir la distancia máxima. Por ejemplo, si la distancia fuera 490m y los tramos fueran de 250m, se crearían dos: 0-250m, y 251-500m. 
+
+Una vez hecho eso, se observa cuántas distancias caen en cada intervalo, y se elige la moda de todos los tramos (el tramo con más concentración), y se saca el valor medio (en un tramo de 0-250m, 125m; 1000-1250, 1125m, ...). Si hay resultados iguales, se realiza la mediana de esos resultados. 
+
+Por último, se realiza la mediana de todos las modas. Esta mediana es $\lambda_{global}$. El objetivo de todo este proceso es el obtener tanto una comparación inmediata como una general, para así poder dividir la interpretación en cuatro tipos de lugar:
+
+- Concentración generalizada (`s_global` alto, `s_local` alto): lugares que se encuentran en un área concentrada, y además tienen vecinos muy cercanos
+- Dispersión local en entorno concentrado (`s_global` alto, `s_local` bajo): lugares que se encuentran en un área concentrada, pero carecen de vecinos muy cercanos: se encuentran en una zona intermedia o de transición
+
+- Concentración local en entorno disperso (`s_global` bajo, `s_local` alto): lugares que se encuentran en un área poco densa, pero tienen vecinos muy cercanos. A gran escala, un buen ejemplo serían pueblos grandes en medio de una zona rural
+
+- Dispersión generalizada (`s_global` bajo, `s_local` bajo): lugares que se encuentran en un área poco densa, y además tienen vecinos alejados
+
+Además, a estos dos campos se les añade la proximidad a puntos de interés y peso del lugar.
+  **Entradas de la función:**
+  ```python
+  (
+      places: list[tuple[int, (float, float)]],
+      pois: dict[str, list[float, float]],
+      pois_decay: dict[str, float],
+      bin_width: float = 0.25,
+      unit: str
+  )
+  ```
+  **Salida:** `list[dict[str, float]]`
+
+
 
 
 # `proxdecay`-EN
 
 ## INTRODUCTION
 
-This Python library functions as a concentration measurement tool for a set of locations. To achieve this, it uses a list of coordinates (latitude, longitude), the Haversine method, and an exponential decay formula.
+This Python library acts as a concentration meter among a series of locations. To achieve this, it uses a list of coordinates (latitude, longitude), the Haversine method, and an exponential decay formula.
 
-The formula used for the calculation is:
+The formula used for the calculation is as follows:
 
-$$S = \sum_{i=1}^{n} e^{-d_i / \lambda}$$
+$$S = \sum_{i=1}^{n} e^{-d_i^2 / 2 * \lambda^2}$$
 
 where:
-- $d_i$ is the distance calculated using the Haversine method between the reference point and one of its neighboring points.
-- $\lambda$ is the applied scale or decay parameter. The higher the value of $\lambda$, the greater the influence of more distant neighboring points. Conversely, a lower $\lambda$ reduces the influence of distant neighbors and gives greater weight to nearby ones.
+- $d_i$ is the distance calculated using the Haversine formula between the reference point and one of its neighbors.
+- $\lambda$ is the applied scale or decay parameter. The larger the $\lambda$, the greater the influence of distant neighbors. Conversely, a smaller $\lambda$ reduces the influence of distant neighbors and gives greater weight to closer ones.
 
 ## Assumptions and Units
 
-- **Reference point exclusion:** If the reference coordinates are present in the list of neighboring points, they are excluded from the calculation to prevent the reference point from being counted as its own neighbor.
-- **Units:** By default, both distance and $\lambda$ are expressed in kilometers (`km`). However, the library can be adapted to work with meters (`m`) by converting both distances and $\lambda$ parameters accordingly.
+- **Excluded reference point:** if the reference coordinate appears in the list of neighbors, it does not count itself.
+- **Units:** by default, both distance and $\lambda$ are expressed in kilometers (`km`). However, it is possible to adapt the library to work in meters (`m`) by converting both the distances and the $\lambda$ parameters.
 
 ## Methods and Functions within `proxdecay`
 
-- `haversine`: Takes two points defined by their latitude and longitude coordinates, along with a distance unit, and calculates the distance between them using the Haversine method.
+- `haversine`: given two points defined by their latitude and longitude coordinates, and a distance unit, calculates the distance between them using the Haversine method.
 
   **Function inputs:**
   ```python
@@ -125,7 +176,17 @@ where:
   ```
   **Output:** `float`
 
-- `proximity_score`: Calculates the proximity score based on a reference point and a list of coordinates.
+- `gaussian`: this refers to the formula mentioned previously.
+  **Function inputs:**
+  ```python
+  (
+      distance: float,
+      decay: float
+  )
+  ```
+  **Output:** `float`
+
+- `score`: calculates the proximity index based on a reference point and a list of coordinates.
 
   **Function inputs:**
   ```python
@@ -138,7 +199,7 @@ where:
   ```
   **Output:** `float`
 
-- `batch_proximity_score`: Similar to the previous function, but calculates the proximity score for every point in the list.
+- `batch_score`: similar to the previous function, but calculates the proximity index for each point in the list.
 
   **Function inputs:**
   ```python
@@ -150,7 +211,7 @@ where:
   ```
   **Output:** `list`
 
-- `neighbours_within_radius`: Uses a specified radius as a boundary to filter and return locations within that distance.
+- `radius`: uses a given radius as a threshold to filter and return the locations that fall within that distance.
 
   **Function inputs:**
   ```python
@@ -164,19 +225,56 @@ where:
   ```
   **Output:** `list`
 
-- `weighted_proximity_score`: Uses the same formula, with one slight modification: the weight assigned to each location also contributes to the final result.
+- `weight`: given a number expressing the "value" or importance of the site, the following function is applied:
 
-  $$S_w = \sum_{i=1}^{n} w_i \cdot e^{-d_i / \lambda}$$
+$$x_i = 1 + \ln(1 + n)$$
 
-  In this case, $w_i$ represents the weight assigned to each location. This weight could represent a review score, popularity, or another relevant metric. This allows the relative importance of each business to be taken into account, giving higher priority to those with greater weights.
-
+where $n$ is provided and a value is calculated using logarithms. This calculation prevents excessively large numbers when $n$ is very large.
   **Function inputs:**
   ```python
   (
-      origin: tuple[float, float],
-      weighted_neighbours: list[tuple[float, float, float]],
-      decay_length: float,
-      unit: str
+      number: int
   )
   ```
   **Output:** `float`
+
+- `poi_score`: uses the Gaussian function. It is a slight modification of `score`.
+  **Function inputs:**
+  ```python
+  (
+    distance: float,
+    decay: float,
+    unit: str
+  )
+  ```
+  **Output:** `float`
+
+
+- `geo_features`: the most comprehensive function of all. From a series of inputs, it is capable of generating a sort of context window. To do this, the distance to neighbors is analyzed for each location, generating two variables: $\lambda_{local}$ and $\lambda_{global}$. 
+
+The first one is straightforward, as for each location, it defines $\lambda_{local}$ as the shortest distance to one of its neighbors. 
+From here, `score` is calculated using this lambda value to obtain `s_local`.
+
+The second one is somewhat more complex, as it represents the general window of the target area. For each location, the maximum distance is extracted, and bins of a defined distance (250m is recommended) are created until covering the maximum distance. For example, if the distance were 490m and the bins were 250m, two would be created: 0-250m, and 251-500m. 
+
+Once this is done, the number of distances falling into each interval is observed, the mode of all bins is chosen (the bin with the highest concentration), and the midpoint value is extracted (in a 0-250m bin, 125m; 1000-1250m, 1125m, etc.). If there are tied results, the median of those results is taken. 
+
+Finally, the median of all the modes is calculated. This median is $\lambda_{global}$. The goal of this entire process is to obtain both an immediate and a general comparison, allowing the interpretation to be divided into four types of locations:
+
+- Generalized concentration (high `s_global`, high `s_local`): locations situated in a concentrated area that also have very close neighbors.
+- Local dispersion in a concentrated environment (high `s_global`, low `s_local`): locations situated in a concentrated area, but lacking very close neighbors; they are located in an intermediate or transition zone.
+- Local concentration in a dispersed environment (low `s_global`, high `s_local`): locations situated in a sparsely dense area, yet having very close neighbors. On a large scale, a good example would be large towns in the middle of a rural area.
+- Generalized dispersion (low `s_global`, low `s_local`): locations situated in a sparsely dense area that also have distant neighbors.
+
+Additionally, proximity to points of interest and the weight of the location are added to these two fields.
+  **Function inputs:**
+  ```python
+  (
+      places: list[tuple[int, (float, float)]],
+      pois: dict[str, list[float, float]],
+      pois_decay: dict[str, float],
+      bin_width: float = 0.25,
+      unit: str
+  )
+  ```
+  **Output:** `list[dict[str, float]]`.
