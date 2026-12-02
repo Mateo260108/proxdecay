@@ -261,7 +261,7 @@ def geo_features(
     return places_results
 
 
-def normalize_results(values: list[float]) -> list[float]:
+def normalize(values: list[float]) -> list[float]:
     if not values:
         raise ValueError("values must be a non-empty list.")
 

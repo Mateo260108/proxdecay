@@ -19,7 +19,8 @@ donde:
 
 ## Métodos y funciones dentro de `proxdecay`
 
-- `haversine`: a partir de dos puntos definidos por sus coordenadas de latitud y longitud, y una unidad de distancia, calcula la distancia entre ellos mediante el método de Haversine.
+- ### `haversine`
+A partir de dos puntos definidos por sus coordenadas de latitud y longitud, y una unidad de distancia, calcula la distancia entre ellos mediante el método de Haversine.
 
   **Entradas de la función:**
   ```python
@@ -33,7 +34,8 @@ donde:
   ```
   **Salida:** `float`
 
-- `gaussian`: se trata de la fórmula de la que hemos hablado anteriormente.
+- ### `gaussian`
+Se trata de la fórmula de la que hemos hablado anteriormente.
   **Entradas de la función:**
   ```python
   (
@@ -43,7 +45,8 @@ donde:
   ```
   **Salida:** `float`
 
-- `score`: calcula el índice de proximidad a partir de un punto de referencia y una lista de coordenadas.
+- ### `score`
+Calcula el índice de proximidad a partir de un punto de referencia y una lista de coordenadas.
 
   **Entradas de la función:**
   ```python
@@ -56,7 +59,8 @@ donde:
   ```
   **Salida:** `float`
 
-- `batch_score`: similar a la función anterior, pero calcula el índice de proximidad para cada uno de los puntos de la lista.
+- ### `batch_score`
+Similar a la función anterior, pero calcula el índice de proximidad para cada uno de los puntos de la lista.
 
   **Entradas de la función:**
   ```python
@@ -68,7 +72,8 @@ donde:
   ```
   **Salida:** `list`
 
-- `radius`: utiliza un radio determinado como límite para filtrar y devolver los lugares que se encuentran dentro de esa distancia.
+- ### `radius`
+Utiliza un radio determinado como límite para filtrar y devolver los lugares que se encuentran dentro de esa distancia.
 
   **Entradas de la función:**
   ```python
@@ -82,7 +87,8 @@ donde:
   ```
   **Salida:** `list`
 
-- `weight`: a partir de un número que exprese el "valor" o importancia del sitio, se aplica la siguiente función:
+- ### `weight`
+A partir de un número que exprese el "valor" o importancia del sitio, se aplica la siguiente función:
 
 $$x_i = 1 + \ln(1 + n)$$
 
@@ -95,7 +101,8 @@ donde se da n y calcula mediante logaritmos un valor. Este cálculo evita númer
   ```
   **Salida:** `float`
 
-- `poi_score`: utiliza la función gaussiana. Es una ligera modificación de `score`.
+- ### `poi_score`
+Utiliza la función gaussiana. Es una ligera modificación de `score`.
   **Entradas de la función:**
   ```python
   (
@@ -107,7 +114,8 @@ donde se da n y calcula mediante logaritmos un valor. Este cálculo evita númer
   **Salida:** `float`
 
 
-- `geo_features`: la función más completa de todas. A partir de una serie de inputs, es capaz de generar una especie de ventana de contexto. Para ello, sobre cada lugar se analiza la distancia a sus vecinos, y se generan dos variables: $\lambda_{global}$, y $\lambda_{local}$. 
+- ### `geo_features`
+La función más completa de todas. A partir de una serie de inputs, es capaz de generar una especie de ventana de contexto. Para ello, sobre cada lugar se analiza la distancia a sus vecinos, y se generan dos variables: $\lambda_{global}$, y $\lambda_{local}$. 
 
 La primera es sencilla, puesto que para cada lugar, define $\lambda_{local}$ como la distancia más pequeña a uno de los vecinos. 
 De aquí, se calcula `score` con este valor de lambda, para conseguir `s_local`.
@@ -162,7 +170,8 @@ where:
 
 ## Methods and Functions within `proxdecay`
 
-- `haversine`: given two points defined by their latitude and longitude coordinates, and a distance unit, calculates the distance between them using the Haversine method.
+- ### `haversine`
+Given two points defined by their latitude and longitude coordinates, and a distance unit, calculates the distance between them using the Haversine method.
 
   **Function inputs:**
   ```python
@@ -176,7 +185,8 @@ where:
   ```
   **Output:** `float`
 
-- `gaussian`: this refers to the formula mentioned previously.
+- ### `gaussian` 
+This refers to the formula mentioned previously.
   **Function inputs:**
   ```python
   (
@@ -186,7 +196,8 @@ where:
   ```
   **Output:** `float`
 
-- `score`: calculates the proximity index based on a reference point and a list of coordinates.
+- ### `score`
+Calculates the proximity index based on a reference point and a list of coordinates.
 
   **Function inputs:**
   ```python
@@ -199,7 +210,8 @@ where:
   ```
   **Output:** `float`
 
-- `batch_score`: similar to the previous function, but calculates the proximity index for each point in the list.
+- ### `batch_score`
+Similar to the previous function, but calculates the proximity index for each point in the list.
 
   **Function inputs:**
   ```python
@@ -211,7 +223,8 @@ where:
   ```
   **Output:** `list`
 
-- `radius`: uses a given radius as a threshold to filter and return the locations that fall within that distance.
+- ### `radius` 
+Uses a given radius as a threshold to filter and return the locations that fall within that distance.
 
   **Function inputs:**
   ```python
@@ -225,7 +238,8 @@ where:
   ```
   **Output:** `list`
 
-- `weight`: given a number expressing the "value" or importance of the site, the following function is applied:
+- ### `weight`
+Given a number expressing the "value" or importance of the site, the following function is applied:
 
 $$x_i = 1 + \ln(1 + n)$$
 
@@ -238,7 +252,8 @@ where $n$ is provided and a value is calculated using logarithms. This calculati
   ```
   **Output:** `float`
 
-- `poi_score`: uses the Gaussian function. It is a slight modification of `score`.
+- ### `poi_score`
+Uses the Gaussian function. It is a slight modification of `score`.
   **Function inputs:**
   ```python
   (
@@ -250,7 +265,8 @@ where $n$ is provided and a value is calculated using logarithms. This calculati
   **Output:** `float`
 
 
-- `geo_features`: the most comprehensive function of all. From a series of inputs, it is capable of generating a sort of context window. To do this, the distance to neighbors is analyzed for each location, generating two variables: $\lambda_{local}$ and $\lambda_{global}$. 
+- ### `geo_features`
+The most comprehensive function of all. From a series of inputs, it is capable of generating a sort of context window. To do this, the distance to neighbors is analyzed for each location, generating two variables: $\lambda_{local}$ and $\lambda_{global}$. 
 
 The first one is straightforward, as for each location, it defines $\lambda_{local}$ as the shortest distance to one of its neighbors. 
 From here, `score` is calculated using this lambda value to obtain `s_local`.
